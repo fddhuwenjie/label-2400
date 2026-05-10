@@ -88,4 +88,12 @@ public class BaseDao {
             }
         }
     }
+
+    public static Connection getStaticConnection() throws SQLException {
+        return new BaseDao().getConnection();
+    }
+
+    public static void closeStaticResources(Connection conn, Statement stmt, ResultSet rs) {
+        new BaseDao().closeAll(conn, stmt, rs);
+    }
 }

@@ -28,3 +28,20 @@ INSERT INTO meetingRoom (name, capacity, department, status) VALUES
 ('培训室D', 100, '人力资源部', 0),
 ('洽谈室E', 8, '销售部', 1),
 ('视频会议室F', 20, '研发部', 0);
+
+-- 创建预约表
+DROP TABLE IF EXISTS meeting_reservation;
+
+CREATE TABLE meeting_reservation (
+    id INT PRIMARY KEY AUTO_INCREMENT COMMENT '预约编号',
+    room_id INT NOT NULL COMMENT '会议室编号',
+    topic VARCHAR(200) NOT NULL COMMENT '会议主题',
+    attendees INT NOT NULL DEFAULT 1 COMMENT '参会人数',
+    start_time DATETIME NOT NULL COMMENT '开始时间',
+    end_time DATETIME NOT NULL COMMENT '结束时间',
+    status INT DEFAULT 0 COMMENT '状态：0-已预约，1-进行中，2-已结束，3-已取消',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    CONSTRAINT fk_room_id FOREIGN KEY (room_id) REFERENCES meetingRoom(id) ON DELETE CASCADE,
+    CONSTRAINT chk_attendees CHECK (attendees > 0),
+    INDEX idx_room_time (room_id, start_time, end_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='会议室预约表';

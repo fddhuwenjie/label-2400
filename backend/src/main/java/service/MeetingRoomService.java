@@ -40,6 +40,25 @@ public class MeetingRoomService {
     }
 
     /**
+     * 根据ID查询会议室
+     */
+    public entity.MeetingRoom findById(int id) {
+        logger.debug("Service层: 根据ID查询会议室 - id={}", id);
+        return meetingRoomDao.findById(id);
+    }
+
+    /**
+     * 更新会议室状态
+     */
+    public boolean updateStatus(int id, int status) {
+        logger.info("Service层: 更新会议室状态 - id={}, status={}", id, status);
+        if (status < 0 || status > 2) {
+            status = 0;
+        }
+        return meetingRoomDao.updateStatus(id, status);
+    }
+
+    /**
      * 删除会议室信息
      */
     public boolean delete(int id) {
