@@ -23,7 +23,7 @@ public class CharacterEncodingFilter implements Filter {
         
         // 只对非 JSON 响应设置 HTML content type
         String uri = ((javax.servlet.http.HttpServletRequest) request).getRequestURI();
-        if (!uri.contains("delete")) {
+        if (!uri.contains("delete") && !uri.contains("checkConflict") && !uri.contains("reserve")) {
             response.setContentType("text/html;charset=UTF-8");
         }
         

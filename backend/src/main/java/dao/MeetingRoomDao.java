@@ -114,6 +114,28 @@ public class MeetingRoomDao extends BaseDao {
     /**
      * 删除会议室信息
      */
+    public boolean updateStatus(int id, int status) {
+        logger.info("更新会议室状态: id={}, status={}", id, status);
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+
+        try {
+            conn = getConnection();
+            String sql = "UPDATE meetingRoom SET status = ? WHERE id = ?";
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, status);
+            pstmt.setInt(2, id);
+            int rows = pstmt.executeUpdate();
+            logger.info("更新会议室状态{}, id={}, 影响行数: {}", rows > 0 ? "成功" : "失败", id, rows);
+            return rows > 0;
+        } catch (SQLException e) {
+            logger.error("更新会议室状态失败: id={}", id, e);
+            throw new RuntimeException("更新会议室状态失败", e);
+        } finally {
+            closeAll(conn, pstmt, null);
+        }
+    }
+
     public boolean delete(int id) {
         logger.info("删除会议室: id={}", id);
         Connection conn = null;
