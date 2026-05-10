@@ -1,6 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.Map" %>
 <%@ page import="entity.MeetingRoom" %>
+<%@ page import="entity.Reservation" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -100,6 +102,10 @@
         .modal-btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(238,90,90,0.4); }
         .modal-btn-ok { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
         .modal-btn-ok:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+        .next-meeting { font-size: 12px; color: #667eea; background: #f0f4ff; padding: 6px 12px; border-radius: 8px; display: inline-block; line-height: 1.5; }
+        .next-meeting .topic { font-weight: 600; color: #764ba2; }
+        .next-meeting .time { color: #888; }
+        .no-meeting { color: #bbb; font-size: 12px; }
     </style>
 </head>
 <body>
@@ -115,15 +121,18 @@
         Integer freeCount = (Integer) request.getAttribute("freeCount");
         Integer reservedCount = (Integer) request.getAttribute("reservedCount");
         Integer inuseCount = (Integer) request.getAttribute("inuseCount");
+        Map<Integer, Reservation> nextMeetings = (Map<Integer, Reservation>) request.getAttribute("nextMeetings");
         if (freeCount == null) freeCount = 0;
         if (reservedCount == null) reservedCount = 0;
         if (inuseCount == null) inuseCount = 0;
+        if (nextMeetings == null) nextMeetings = new java.util.HashMap<>();
     %>
     
     <div class="container">
         <div class="header">
             <h1>会议室管理系统</h1>
             <a href="add.jsp" class="btn btn-primary">添加</a>
+            <a href="reserve.jsp" class="btn btn-primary" style="margin-left: 10px;">预约</a>
         </div>
         
         <div class="stats">
@@ -150,6 +159,7 @@
                         <th>容纳人数</th>
                         <th>所属部门</th>
                         <th>状态</th>
+                        <th>下一场会议</th>
                         <th>操作</th>
                     </tr>
                 </thead>
@@ -169,6 +179,23 @@
                         <td><%= room.getDepartment() %></td>
                         <td><span class="status <%= statusClass %>"><%= room.getStatusText() %></span></td>
                         <td>
+                            <%
+                                Reservation nextMeeting = nextMeetings.get(room.getId());
+                                if (nextMeeting != null) {
+                            %>
+                            <div class="next-meeting">
+                                <div class="topic"><%= nextMeeting.getTopic() %></div>
+                                <div class="time"><%= nextMeeting.getFormattedStartTime() %></div>
+                            </div>
+                            <%
+                                } else {
+                            %>
+                            <span class="no-meeting">暂无</span>
+                            <%
+                                }
+                            %>
+                        </td>
+                        <td>
                             <button class="btn btn-danger" onclick="deleteRoom(<%= room.getId() %>, '<%= room.getName() %>')">删除</button>
                         </td>
                     </tr>
@@ -177,7 +204,7 @@
                         } else {
                     %>
                     <tr>
-                        <td colspan="6" class="empty-msg">暂无会议室信息</td>
+                        <td colspan="7" class="empty-msg">暂无会议室信息</td>
                     </tr>
                     <%
                         }

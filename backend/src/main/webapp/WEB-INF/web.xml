@@ -21,6 +21,13 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
     
+    <!-- 会议室状态定时调度Servlet（容器启动时自动初始化） -->
+    <servlet>
+        <servlet-name>RoomStatusSchedulerServlet</servlet-name>
+        <servlet-class>servlet.RoomStatusSchedulerServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+    
     <!-- 添加会议室Servlet -->
     <servlet>
         <servlet-name>AddServlet</servlet-name>
@@ -49,5 +56,25 @@
     <servlet-mapping>
         <servlet-name>DeleteServlet</servlet-name>
         <url-pattern>/delete</url-pattern>
+    </servlet-mapping>
+    
+    <!-- 会议室预约Servlet -->
+    <servlet>
+        <servlet-name>ReserveServlet</servlet-name>
+        <servlet-class>servlet.ReserveServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ReserveServlet</servlet-name>
+        <url-pattern>/reserve</url-pattern>
+    </servlet-mapping>
+    
+    <!-- 时间冲突检测Servlet -->
+    <servlet>
+        <servlet-name>CheckConflictServlet</servlet-name>
+        <servlet-class>servlet.CheckConflictServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>CheckConflictServlet</servlet-name>
+        <url-pattern>/checkConflict</url-pattern>
     </servlet-mapping>
 </web-app>
