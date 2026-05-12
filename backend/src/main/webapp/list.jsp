@@ -1,6 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.Map" %>
 <%@ page import="entity.MeetingRoom" %>
+<%@ page import="entity.MeetingReservation" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -62,6 +64,12 @@
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
         .btn-danger { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); color: #fff; padding: 8px 16px; font-size: 13px; }
         .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(238, 90, 90, 0.4); }
+        .btn-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: #fff; padding: 8px 16px; font-size: 13px; margin-right: 8px; }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(56, 239, 125, 0.4); }
+        .next-meeting { font-size: 12px; color: #666; }
+        .next-meeting-topic { font-weight: 600; color: #333; margin-bottom: 2px; }
+        .next-meeting-time { color: #667eea; }
+        .no-meeting { color: #999; font-style: italic; }
         .table-wrapper { overflow-x: hidden; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
         table { width: 100%; border-collapse: collapse; background: #fff; table-layout: fixed; }
         th { background: #f8f9fa; color: #333; padding: 18px 20px; text-align: center; font-weight: 600; font-size: 14px; border-bottom: 2px solid #e9ecef; }
@@ -112,6 +120,7 @@
     </div>
     <%
         List<MeetingRoom> roomList = (List<MeetingRoom>) request.getAttribute("roomList");
+        Map<Integer, MeetingReservation> nextMeetingMap = (Map<Integer, MeetingReservation>) request.getAttribute("nextMeetingMap");
         Integer freeCount = (Integer) request.getAttribute("freeCount");
         Integer reservedCount = (Integer) request.getAttribute("reservedCount");
         Integer inuseCount = (Integer) request.getAttribute("inuseCount");
@@ -150,6 +159,7 @@
                         <th>容纳人数</th>
                         <th>所属部门</th>
                         <th>状态</th>
+                        <th>下一场会议</th>
                         <th>操作</th>
                     </tr>
                 </thead>
@@ -161,6 +171,11 @@
                                 if (room.getStatus() == 0) statusClass = "status-free";
                                 else if (room.getStatus() == 1) statusClass = "status-reserved";
                                 else if (room.getStatus() == 2) statusClass = "status-inuse";
+                                
+                                MeetingReservation nextMeeting = null;
+                                if (nextMeetingMap != null) {
+                                    nextMeeting = nextMeetingMap.get(room.getId());
+                                }
                     %>
                     <tr id="row_<%= room.getId() %>">
                         <td><%= room.getId() %></td>
@@ -169,6 +184,23 @@
                         <td><%= room.getDepartment() %></td>
                         <td><span class="status <%= statusClass %>"><%= room.getStatusText() %></span></td>
                         <td>
+                            <%
+                                if (nextMeeting != null) {
+                            %>
+                            <div class="next-meeting">
+                                <div class="next-meeting-topic"><%= nextMeeting.getTopic() %></div>
+                                <div class="next-meeting-time"><%= nextMeeting.getStartTimeStr() %></div>
+                            </div>
+                            <%
+                                } else {
+                            %>
+                            <span class="no-meeting">暂无预约</span>
+                            <%
+                                }
+                            %>
+                        </td>
+                        <td>
+                            <a href="reserveForm?roomId=<%= room.getId() %>" class="btn btn-success">预约</a>
                             <button class="btn btn-danger" onclick="deleteRoom(<%= room.getId() %>, '<%= room.getName() %>')">删除</button>
                         </td>
                     </tr>
@@ -177,7 +209,7 @@
                         } else {
                     %>
                     <tr>
-                        <td colspan="6" class="empty-msg">暂无会议室信息</td>
+                        <td colspan="7" class="empty-msg">暂无会议室信息</td>
                     </tr>
                     <%
                         }

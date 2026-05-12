@@ -70,4 +70,20 @@ public class MeetingRoomService {
             }
         }
     }
+
+    /**
+     * 更新会议室状态
+     */
+    public boolean updateStatus(int id, int status) {
+        logger.info("Service层: 更新会议室状态 - id={}, status={}", id, status);
+        return meetingRoomDao.updateStatus(id, status);
+    }
+
+    /**
+     * 根据ID查询会议室
+     */
+    public MeetingRoom findById(int id) {
+        logger.debug("Service层: 根据ID查询会议室 - id={}", id);
+        return meetingRoomDao.findById(id);
+    }
 }
