@@ -50,4 +50,41 @@
         <servlet-name>DeleteServlet</servlet-name>
         <url-pattern>/delete</url-pattern>
     </servlet-mapping>
+
+    <!-- 预约页面Servlet -->
+    <servlet>
+        <servlet-name>ReservationFormServlet</servlet-name>
+        <servlet-class>servlet.ReservationFormServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ReservationFormServlet</servlet-name>
+        <url-pattern>/reserveForm</url-pattern>
+    </servlet-mapping>
+
+    <!-- 创建预约Servlet -->
+    <servlet>
+        <servlet-name>CreateReservationServlet</servlet-name>
+        <servlet-class>servlet.CreateReservationServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>CreateReservationServlet</servlet-name>
+        <url-pattern>/createReservation</url-pattern>
+    </servlet-mapping>
+
+    <!-- 冲突检测Servlet -->
+    <servlet>
+        <servlet-name>CheckConflictServlet</servlet-name>
+        <servlet-class>servlet.CheckConflictServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>CheckConflictServlet</servlet-name>
+        <url-pattern>/checkConflict</url-pattern>
+    </servlet-mapping>
+
+    <!-- 状态自动流转后台Servlet -->
+    <servlet>
+        <servlet-name>RoomStatusSchedulerServlet</servlet-name>
+        <servlet-class>servlet.RoomStatusSchedulerServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
 </web-app>

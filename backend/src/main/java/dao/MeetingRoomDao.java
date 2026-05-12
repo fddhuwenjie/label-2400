@@ -135,4 +135,64 @@ public class MeetingRoomDao extends BaseDao {
             closeAll(conn, pstmt, null);
         }
     }
+
+    /**
+     * 更新会议室状态
+     */
+    public boolean updateStatus(int id, int status) {
+        logger.info("更新会议室状态: id={}, status={}", id, status);
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        
+        try {
+            conn = getConnection();
+            String sql = "UPDATE meetingRoom SET status = ? WHERE id = ?";
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, status);
+            pstmt.setInt(2, id);
+            
+            int rows = pstmt.executeUpdate();
+            logger.info("更新会议室状态{}，id={}, 影响行数: {}", rows > 0 ? "成功" : "失败", id, rows);
+            return rows > 0;
+        } catch (SQLException e) {
+            logger.error("更新会议室状态失败: id={}", id, e);
+            throw new RuntimeException("更新会议室状态失败", e);
+        } finally {
+            closeAll(conn, pstmt, null);
+        }
+    }
+
+    /**
+     * 根据ID查询会议室
+     */
+    public MeetingRoom findById(int id) {
+        logger.debug("根据ID查询会议室: id={}", id);
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+        MeetingRoom room = null;
+        
+        try {
+            conn = getConnection();
+            String sql = "SELECT id, name, capacity, department, status FROM meetingRoom WHERE id = ?";
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, id);
+            rs = pstmt.executeQuery();
+            
+            if (rs.next()) {
+                room = new MeetingRoom();
+                room.setId(rs.getInt("id"));
+                room.setName(rs.getString("name"));
+                room.setCapacity(rs.getInt("capacity"));
+                room.setDepartment(rs.getString("department"));
+                room.setStatus(rs.getInt("status"));
+            }
+        } catch (SQLException e) {
+            logger.error("根据ID查询会议室失败: id={}", id, e);
+            throw new RuntimeException("根据ID查询会议室失败", e);
+        } finally {
+            closeAll(conn, pstmt, rs);
+        }
+        return room;
+    }
 }
